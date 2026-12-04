@@ -6,6 +6,8 @@ class DefaultFirebaseOptions {
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
+      case TargetPlatform.iOS:
+        return ios;
       default:
         throw UnsupportedError(
           'DefaultFirebaseOptions are not supported for this platform yet.',
@@ -19,5 +21,15 @@ class DefaultFirebaseOptions {
     messagingSenderId: '924071318406',
     projectId: 'hobbylab-adae9',
     storageBucket: 'hobbylab-adae9.firebasestorage.app',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyB1zt4pSxHqdKUVsu4YEOIkwjWYRy4oIvw',
+    appId: '1:924071318406:ios:fe54d9ce9834f96f3b9207',
+    messagingSenderId: '924071318406',
+    projectId: 'hobbylab-adae9',
+    storageBucket: 'hobbylab-adae9.firebasestorage.app',
+    iosClientId: '924071318406-s0ckan3tpp89meuj4h2phoj9oitro9r9.apps.googleusercontent.com',
+    iosBundleId: 'il.co.hobbylab.app',
   );
 }

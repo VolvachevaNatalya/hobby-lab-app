@@ -85,7 +85,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _navigateToMain() {
-    if (defaultTargetPlatform == TargetPlatform.android) {
+    if (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS) {
       FcmService.initForAuthenticatedUser();
     }
     Navigator.of(context).pushReplacement(

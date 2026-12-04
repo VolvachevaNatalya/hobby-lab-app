@@ -15,11 +15,14 @@ import 'services/fcm_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // FCM is Android-only in Phase 1 — iOS is not yet configured.
-  // Guard every Firebase call so the existing iOS app starts normally.
-  if (defaultTargetPlatform == TargetPlatform.android) {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    await FcmService.initBackground();
+  if (defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS) {
+    try {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+      await FcmService.initBackground();
+    } catch (_) {
+      // Firebase unavailable — push notifications disabled; app starts normally.
+    }
   }
   await loadSavedLocale();
   SystemChrome.setSystemUIOverlayStyle(
@@ -31,7 +34,9 @@ void main() async {
     ),
   );
   final token = await ApiService.getSavedToken();
-  if (token != null && defaultTargetPlatform == TargetPlatform.android) {
+  if (token != null &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS)) {
     FcmService.initForAuthenticatedUser();
   }
   runApp(HobbyLabApp(isLoggedIn: token != null));
