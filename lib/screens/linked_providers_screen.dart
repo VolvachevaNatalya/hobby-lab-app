@@ -121,11 +121,16 @@ class _LinkedProvidersScreenState extends State<LinkedProvidersScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      final msg = e.toString().toLowerCase();
-      if (msg.contains('cancel') || msg.contains('aborted')) return;
+      final raw = e.toString().replaceFirst('Exception: ', '');
+      if (raw.toLowerCase().contains('cancel') || raw.toLowerCase().contains('aborted')) return;
+      final msg = raw == 'facebookNonceFailed'
+          ? l10n.facebookNonceFailed
+          : raw == 'facebookSignInFailed'
+              ? l10n.facebookSignInFailed
+              : raw;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          content: Text(msg),
           backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
         ),

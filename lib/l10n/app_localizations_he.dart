@@ -2050,4 +2050,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get notifPrefSaveFailed => 'שמירת העדפות ההתראות נכשלה';
+
+  @override
+  String get facebookNonceFailed =>
+      'לא ניתן להתחיל כניסה דרך Facebook. אנא נסה שוב.';
+
+  @override
+  String get facebookSignInFailed => 'כניסה דרך Facebook נכשלה. אנא נסה שוב.';
+
 }

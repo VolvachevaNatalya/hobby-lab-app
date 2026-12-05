@@ -2092,4 +2092,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get notifPrefSaveFailed =>
       'Не удалось сохранить настройки уведомлений';
+
+  @override
+  String get facebookNonceFailed =>
+      'Не удалось начать вход через Facebook. Попробуйте снова.';
+
+  @override
+  String get facebookSignInFailed => 'Ошибка входа через Facebook. Попробуйте снова.';
+
 }

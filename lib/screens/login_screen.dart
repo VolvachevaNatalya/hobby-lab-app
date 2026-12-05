@@ -71,14 +71,19 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       _navigateToMain();
     } catch (e) {
-      final msg = e.toString().toLowerCase();
-      if (msg.contains('cancel') || msg.contains('aborted')) {
+      final raw = e.toString().replaceFirst('Exception: ', '');
+      if (raw.toLowerCase().contains('cancel') || raw.toLowerCase().contains('aborted')) {
         if (mounted) setState(() => _isLoading = false);
         return;
       }
-      if (mounted) {
-        setState(() => _errorMessage = e.toString().replaceFirst('Exception: ', ''));
-      }
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      final msg = raw == 'facebookNonceFailed'
+          ? l10n.facebookNonceFailed
+          : raw == 'facebookSignInFailed'
+              ? l10n.facebookSignInFailed
+              : raw;
+      setState(() => _errorMessage = msg);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

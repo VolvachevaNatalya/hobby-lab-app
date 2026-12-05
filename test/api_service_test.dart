@@ -699,6 +699,69 @@ void main() {
     });
   });
 
+  // ── getFacebookNonce ──────────────────────────────────────────────────────
+
+  group('getFacebookNonce', () {
+    test('returns nonce string on 200', () async {
+      ApiService.setRawClientForTesting(
+        MockClient((_) async => _json(200, {'nonce': 'abc123def456abc123def456abc123def456abc123def456abc123def456abc1'})),
+      );
+      final nonce = await ApiService.getFacebookNonce();
+      expect(nonce, 'abc123def456abc123def456abc123def456abc123def456abc123def456abc1');
+    });
+
+    test('throws facebookNonceFailed sentinel on 429 (rate limited)', () async {
+      ApiService.setRawClientForTesting(
+        MockClient((_) async => http.Response('Too Many Requests', 429)),
+      );
+      await expectLater(
+        ApiService.getFacebookNonce(),
+        throwsA(isA<Exception>().having(
+          (e) => e.toString(),
+          'message',
+          contains('facebookNonceFailed'),
+        )),
+      );
+    });
+
+    test('throws facebookNonceFailed sentinel on 500', () async {
+      ApiService.setRawClientForTesting(
+        MockClient((_) async => _json(500, {'detail': 'Internal server error'})),
+      );
+      await expectLater(
+        ApiService.getFacebookNonce(),
+        throwsA(isA<Exception>().having(
+          (e) => e.toString(),
+          'message',
+          contains('facebookNonceFailed'),
+        )),
+      );
+    });
+
+    test('throws facebookNonceFailed sentinel on 401', () async {
+      ApiService.setRawClientForTesting(
+        MockClient((_) async => _json(401, {'detail': 'Unauthorized'})),
+      );
+      await expectLater(
+        ApiService.getFacebookNonce(),
+        throwsA(isA<Exception>().having(
+          (e) => e.toString(),
+          'message',
+          contains('facebookNonceFailed'),
+        )),
+      );
+    });
+
+    test('nonce value from 200 response is a string', () async {
+      ApiService.setRawClientForTesting(
+        MockClient((_) async => _json(200, {'nonce': 'deadbeef1234deadbeef1234deadbeef1234deadbeef1234deadbeef1234dead'})),
+      );
+      final nonce = await ApiService.getFacebookNonce();
+      expect(nonce, isA<String>());
+      expect(nonce.isNotEmpty, isTrue);
+    });
+  });
+
   // ── deleteAccount ──────────────────────────────────────────────────────────
 
   group('deleteAccount', () {

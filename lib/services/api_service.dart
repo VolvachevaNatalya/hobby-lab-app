@@ -161,24 +161,60 @@ class ApiService {
     );
   }
 
-  static Future<void> loginWithFacebook() async {
-    final result = await FacebookAuth.instance.login(
-      permissions: ['email', 'public_profile'],
+  static Future<String> getFacebookNonce() async {
+    final response = await _rawClient.get(
+      Uri.parse('$_baseUrl/auth/facebook-nonce'),
     );
-
-    if (result.status == LoginStatus.cancelled) {
-      throw Exception('Facebook sign-in cancelled');
+    if (response.statusCode == 200) {
+      return (jsonDecode(response.body) as Map<String, dynamic>)['nonce'] as String;
     }
-    if (result.status != LoginStatus.success || result.accessToken == null) {
-      throw Exception('Facebook sign-in failed: ${result.message}');
-    }
+    throw Exception('facebookNonceFailed');
+  }
 
-    final fbToken = result.accessToken!.tokenString;
+  static Future<void> loginWithFacebook() async {
+    final Map<String, dynamic> body;
+
+    if (Platform.isIOS) {
+      // iOS: Limited Login — OIDC JWT, no ATT permission required.
+      final rawNonce = await getFacebookNonce();
+      final result = await FacebookAuth.instance.login(
+        permissions: ['email', 'public_profile'],
+        loginTracking: LoginTracking.limited,
+        nonce: rawNonce,
+      );
+      if (result.status == LoginStatus.cancelled) {
+        throw Exception('Facebook sign-in cancelled');
+      }
+      if (result.status != LoginStatus.success || result.accessToken == null) {
+        throw Exception('Facebook sign-in failed: ${result.message}');
+      }
+      if (result.accessToken!.type != AccessTokenType.limited) {
+        throw Exception('facebookSignInFailed');
+      }
+      body = {
+        'token_type': 'limited',
+        'id_token': result.accessToken!.tokenString,
+        'nonce': rawNonce,
+      };
+    } else {
+      // Android: Classic Login (OAuth 2.0 access token).
+      final result = await FacebookAuth.instance.login(
+        permissions: ['email', 'public_profile'],
+        loginTracking: LoginTracking.enabled,
+      );
+      if (result.status == LoginStatus.cancelled) {
+        throw Exception('Facebook sign-in cancelled');
+      }
+      if (result.status != LoginStatus.success || result.accessToken == null) {
+        throw Exception('Facebook sign-in failed: ${result.message}');
+      }
+      body = {'access_token': result.accessToken!.tokenString};
+    }
 
     final response = await _rawClient.post(
       Uri.parse('$_baseUrl/auth/facebook-login'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'access_token': fbToken}),
+      body: jsonEncode(body),
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
@@ -1696,22 +1732,49 @@ class ApiService {
   }
 
   static Future<void> linkFacebookProvider() async {
-    final result = await FacebookAuth.instance.login(
-      permissions: ['email', 'public_profile'],
-    );
+    final Map<String, dynamic> body;
 
-    if (result.status == LoginStatus.cancelled) {
-      throw Exception('Facebook sign-in cancelled');
-    }
-    if (result.status != LoginStatus.success || result.accessToken == null) {
-      throw Exception('Facebook sign-in failed: ${result.message}');
+    if (Platform.isIOS) {
+      // iOS: Limited Login — OIDC JWT, no ATT permission required.
+      final rawNonce = await getFacebookNonce();
+      final result = await FacebookAuth.instance.login(
+        permissions: ['email', 'public_profile'],
+        loginTracking: LoginTracking.limited,
+        nonce: rawNonce,
+      );
+      if (result.status == LoginStatus.cancelled) {
+        throw Exception('Facebook sign-in cancelled');
+      }
+      if (result.status != LoginStatus.success || result.accessToken == null) {
+        throw Exception('Facebook sign-in failed: ${result.message}');
+      }
+      if (result.accessToken!.type != AccessTokenType.limited) {
+        throw Exception('facebookSignInFailed');
+      }
+      body = {
+        'token_type': 'limited',
+        'id_token': result.accessToken!.tokenString,
+        'nonce': rawNonce,
+      };
+    } else {
+      // Android: Classic Login (OAuth 2.0 access token).
+      final result = await FacebookAuth.instance.login(
+        permissions: ['email', 'public_profile'],
+        loginTracking: LoginTracking.enabled,
+      );
+      if (result.status == LoginStatus.cancelled) {
+        throw Exception('Facebook sign-in cancelled');
+      }
+      if (result.status != LoginStatus.success || result.accessToken == null) {
+        throw Exception('Facebook sign-in failed: ${result.message}');
+      }
+      body = {'access_token': result.accessToken!.tokenString};
     }
 
-    final fbToken = result.accessToken!.tokenString;
     final response = await _client.post(
       Uri.parse('$_baseUrl/me/auth-providers/facebook'),
       headers: await _authHeaders(),
-      body: jsonEncode({'access_token': fbToken}),
+      body: jsonEncode(body),
     );
     if (response.statusCode == 200 || response.statusCode == 201) return;
     final detail = _extractDetail(response.body);

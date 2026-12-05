@@ -2062,4 +2062,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifPrefSaveFailed => 'Failed to save notification preferences';
+
+  @override
+  String get facebookNonceFailed =>
+      'Could not start Facebook sign-in. Please try again.';
+
+  @override
+  String get facebookSignInFailed => 'Facebook sign-in failed. Please try again.';
+
 }

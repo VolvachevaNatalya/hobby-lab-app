@@ -3897,6 +3897,19 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to save notification preferences'**
   String get notifPrefSaveFailed;
+
+  /// No description provided for @facebookNonceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start Facebook sign-in. Please try again.'**
+  String get facebookNonceFailed;
+
+  /// No description provided for @facebookSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook sign-in failed. Please try again.'**
+  String get facebookSignInFailed;
+
 }
 
 class _AppLocalizationsDelegate
